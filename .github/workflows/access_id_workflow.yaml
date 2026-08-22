@@ -1,1 +1,9 @@
-
+name: variable-demo
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name : use variable
+        run: echo "${{vars.ACCESS_ID }}"
+      
