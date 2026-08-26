@@ -1,0 +1,43 @@
+name: Parameterized Manual Workflow
+
+on:
+  workflow_dispatch:
+    inputs:
+      application_name:
+        description: 'Name of the application'
+        required: true
+        type: string
+      run_validation:
+        description: 'Whether to run validation'
+        required: true
+        type: boolean
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    outputs:
+      validation_status: ${{ steps.set_status.outputs.validation_status }}
+    steps:
+      - name: Print inputs
+        run: |
+          echo "Application Name: ${{ github.event.inputs.application_name }}"
+          echo "Run Validation: ${{ github.event.inputs.run_validation }}"
+
+      - name: Determine validation result
+        id: set_status
+        run: |
+          if [ "${{ github.event.inputs.run_validation }}" = "true" ]; then
+            echo "validation_status=success" >> "$GITHUB_OUTPUT"
+          else
+            echo "validation_status=skipped" >> "$GITHUB_OUTPUT"
+          fi
+
+  summary:
+    needs: validate
+    if: needs.validate.outputs.validation_status == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print final summary
+        run: |
+          echo "Validation passed for application: ${{ github.event.inputs.application_name }}"
+          echo "Execution summary: workflow completed successfully."
