@@ -1,4 +1,4 @@
-name: print-name
+eame: print-name
 
 on:
   push:
@@ -9,5 +9,5 @@ jobs:
   print-message:
     runs-on: ubuntu-latest
     steps:
-      - name: Print message
+      - name: Print gretting
         run: echo "Hello from the print-name workflow!"
